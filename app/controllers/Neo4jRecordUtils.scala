@@ -122,8 +122,7 @@ object Neo4jRecordUtils {
             documentId = node.get("documentId").asString(),
             filename = node.get("filename").asString(),
             url = node.get("url").asString(),
-            titleOfTopPage = node.get("url").asString(),
-            totalPageNum = node.get("totalPageNum").asString().toInt
+            titleOfTopPage = node.get("url").asString()            
           )
           new Neo4jRecodeUnit(defaultLogicNode, defaultLogicEdge, defaultSemiGlobalNode, defaultSemiGlobalEdge, Option(globalNode), defaultGlobalEdge, defaultSynonymNode, defaultSynonymEdge, defaultKnowledgeFeatureReference, defaultKnowledgeFeatureReferenceEdge, defaultOtherElement)
         } else if (node.asNode().hasLabel("SynonymNode")) {
