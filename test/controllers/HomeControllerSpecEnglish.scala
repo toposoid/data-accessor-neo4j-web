@@ -440,4 +440,17 @@ class HomeControllerSpecEnglish extends PlaySpec with BeforeAndAfter with Before
       }
   }
 
+  "The Document-GlobalNode-Test2." should {
+    "returns an appropriate response" in {
+      val fr = FakeRequest(POST, "/getQueryFormattedResult")
+        .withHeaders("Content-type" -> "application/json", TRANSVERSAL_STATE.str -> transversalStateJson)
+        .withJsonBody(Json.parse("""{ "query":"MATCH (n:GlobalNode{titleOfTopPage:'TestTitle'}) WHERE n.documentId='c5757c48-783e-4511-8c24-cb02a357b981' RETURN n", "target": "" }"""))
+      val result = call(controller.getQueryFormattedResult(), fr)
+      status(result) mustBe OK
+      val jsonResult: String = contentAsJson(result).toString()
+      val neo4jRecords: Neo4jRecords = Json.parse(jsonResult).as[Neo4jRecords]
+      assert(neo4jRecords.records.size == 1)
+    }
+  }
+
 }
