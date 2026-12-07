@@ -104,7 +104,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     try {
       val json = request.body
       val cypherQuery:CypherQuery = Json.parse(json.toString).as[CypherQuery]
-      val result:Result = Neo4JAccessor.executeQueryAndReturn(ToposoidUtils.decodeJsonInJson(cypherQuery.query))
+      val decodeQuery = ToposoidUtils.decodeJsonInJson(cypherQuery.query)
+      val result:Result = Neo4JAccessor.executeQueryAndReturn(decodeQuery)
       var recordList:List[List[Neo4jRecordMap]] = List.empty[List[Neo4jRecordMap]]
       while (result.hasNext()) { //カラム方向のループ
         val record:Record = result.next()
@@ -119,7 +120,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
         recordList = recordList :+ recordMapList
       }
       val neo4jRecords:Neo4jRecords = new Neo4jRecords(recordList)
-      logger.debug(cypherQuery.query)
+      logger.debug(decodeQuery)
       logger.info(ToposoidUtils.formatMessageForLogger("Issuing a query to Neo4j completed.", transversalState.userId))
       Ok(Json.toJson(neo4jRecords)).as(JSON)
 
