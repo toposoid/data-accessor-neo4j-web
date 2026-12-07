@@ -18,7 +18,8 @@ RUN git clone https://github.com/toposoid/scala-data-accessor-neo4j.git \
 && sbt playUpdateSecret 1> /dev/null \
 && sbt dist \
 && cd /app/data-accessor-neo4j-web/target/universal \
-&& unzip -o data-accessor-neo4j-web-0.7-SNAPSHOT.zip
+&& unzip -o data-accessor-neo4j-web-0.7-SNAPSHOT.zip \
+&& mkdir -p /tmp/share
 
 
 COPY ./docker-entrypoint.sh /app/
