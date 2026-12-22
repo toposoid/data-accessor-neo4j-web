@@ -3,7 +3,7 @@ This is a WEB API that works as a microservice within the Toposoid project.
 Toposoid is a knowledge base construction platform.(see [Toposoid　Root Project](https://github.com/toposoid/toposoid.git))
 This microservice get information from Neo4J graph database. outputs the result in JSON.
 
-[![Unit Test And Build Image Action](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action.yml/badge.svg?branch=main)](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action.yml)
+[![Test And Build](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action-main.yml)
 
 ## Dependency in toposoid Project
 
@@ -40,7 +40,7 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
   "target": ""
 }' http://localhost:9005/getQueryFormattedResult
 ```
-## Oupput
+## Output
 - For unspecified queries
 ```json
 {"status":"OK","message":""}
