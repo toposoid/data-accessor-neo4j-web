@@ -5,37 +5,39 @@ This microservice get information from Neo4J graph database. outputs the result 
 
 [![Unit Test And Build Image Action](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action.yml/badge.svg?branch=main)](https://github.com/toposoid/data-accessor-neo4j-web/actions/workflows/action.yml)
 
-<img width="929" src="https://github.com/toposoid/scala-data-accessor-neo4j-web/assets/82787843/5413ffb9-7772-48e6-859a-2dadd99eb371">
-
 ## Dependency in toposoid Project
 
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 
 ## Recommended Environment For Standalone
 * Required: at least 3GB of RAM (The maximum heap memory size of the JVM is set to 1G (Application: 1G, Neo4J: 2G))
-* Required: at least 1.49G of HDD(Docker Image Size)
+* Required: at least 4.71G of HDD(Docker Image Size)
 
 ## Setup For Standalone
 ```bssh
-docker-compose up
+docker compose up
 ```
 The first startup takes a long time until docker pull finishes.
 ## Usage
+- Execute the following on the Docker host.
 ```bash
 #For unspecified queries
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
-  "query": "MATCH (n:ClaimNode)-[e:ClaimEdge]-(m:ClaimNode) return n,e,m",
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+  "query": "CREATE (:SemiGlobalClaimNode {sentenceId: '599ac154-f286-4d59-b665-20d0fa163884', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張1です。', lang: 'ja_JP'})-[:SemiGlobalEdge {logicType:'AND'}]->(:SemiGlobalClaimNode {sentenceId: 'd0b0e9e1-1ca2-458d-b42d-7e211bd6e416', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張2です。', lang: 'ja_JP'})",
   "target": ""
 }' http://localhost:9005/executeQuery
 
 #If you want to convert the result to a specific Toposoid object
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
-  "query": "MATCH (n:ClaimNode)-[e:ClaimEdge]-(m:ClaimNode) return n,e,m",
+
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+  "query": "MATCH (n:SemiGlobalClaimNode)-[e:SemiGlobalEdge]-(m:SemiGlobalClaimNode) return n,e,m",
   "target": ""
 }' http://localhost:9005/getQueryFormattedResult
 ```
+## Oupput
+
 
 ## Note
 * This microservice uses 9005 as the default port.
