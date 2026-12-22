@@ -22,22 +22,80 @@ docker compose up
 The first startup takes a long time until docker pull finishes.
 ## Usage
 - Execute the following on the Docker host.
+
 ```bash
 #For unspecified queries
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
-  "query": "CREATE (:SemiGlobalClaimNode {sentenceId: '599ac154-f286-4d59-b665-20d0fa163884', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張1です。', lang: 'ja_JP'})-[:SemiGlobalEdge {logicType:'AND'}]->(:SemiGlobalClaimNode {sentenceId: 'd0b0e9e1-1ca2-458d-b42d-7e211bd6e416', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張2です。', lang: 'ja_JP'})",
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}'  -d @- http://localhost:9005/executeQuery << 'EOF'
+{
+  "query": "CREATE (:SemiGlobalClaimNode{sentenceId: '599ac154-f286-4d59-b665-20d0fa163884', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張1です。'})-[:SemiGlobalEdge{logicType: 'AND'}]->(:SemiGlobalClaimNode{sentenceId: 'd0b0e9e1-1ca2-458d-b42d-7e211bd6e416', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張2です。'})",
   "target": ""
-}' http://localhost:9005/executeQuery
-
+}
+EOF
+```
 #If you want to convert the result to a specific Toposoid object
 
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+```bash
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
   "query": "MATCH (n:SemiGlobalClaimNode)-[e:SemiGlobalEdge]-(m:SemiGlobalClaimNode) return n,e,m",
   "target": ""
 }' http://localhost:9005/getQueryFormattedResult
 ```
 ## Oupput
-
+- For unspecified queries
+```json
+{"status":"OK","message":""}
+```
+- If you want to convert the result to a specific Toposoid object
+```json
+{
+  "records": [
+    [
+      {
+        "key": "n",
+        "value": {
+          "semiGlobalNode": {
+            "propositionId": "fbc9781d-eecf-402a-bb87-10de10d886d6",
+            "localContextForFeature": {
+              "lang": "null",
+              "knowledgeFeatureReferences": []
+            },
+            "sentenceType": 1,
+            "documentId": "51ab4f2d-a985-45d4-9de9-1ed49872a961",
+            "sentenceId": "599ac154-f286-4d59-b665-20d0fa163884",
+            "sentence": "TESTの主張1です。"
+          }
+        }
+      },
+      {
+        "key": "e",
+        "value": {
+          "semiGlobalEdge": {
+            "sourceId": "0",
+            "destinationId": "1",
+            "logicType": "AND"
+          }
+        }
+      },
+      {
+        "key": "m",
+        "value": {
+          "semiGlobalNode": {
+            "propositionId": "fbc9781d-eecf-402a-bb87-10de10d886d6",
+            "localContextForFeature": {
+              "lang": "null",
+              "knowledgeFeatureReferences": []
+            },
+            "sentenceType": 1,
+            "documentId": "51ab4f2d-a985-45d4-9de9-1ed49872a961",
+            "sentenceId": "d0b0e9e1-1ca2-458d-b42d-7e211bd6e416",
+            "sentence": "TESTの主張2です。"
+          }
+        }
+      }
+    ]
+  ]
+}
+```
 
 ## Note
 * This microservice uses 9005 as the default port.
