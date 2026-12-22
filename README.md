@@ -10,19 +10,20 @@ This microservice get information from Neo4J graph database. outputs the result 
 ## Dependency in toposoid Project
 
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 
 ## Recommended Environment For Standalone
 * Required: at least 3GB of RAM (The maximum heap memory size of the JVM is set to 1G (Application: 1G, Neo4J: 2G))
-* Required: at least 1.49G of HDD(Docker Image Size)
+* Required: at least 4.71G of HDD(Docker Image Size)
 
 ## Setup For Standalone
 ```bssh
-docker-compose up
+docker compose up
 ```
 The first startup takes a long time until docker pull finishes.
 ## Usage
+- Execute the following on the Docker host.
 ```bash
 #For unspecified queries
 curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
@@ -36,6 +37,8 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
   "target": ""
 }' http://localhost:9005/getQueryFormattedResult
 ```
+## Oupput
+
 
 ## Note
 * This microservice uses 9005 as the default port.
