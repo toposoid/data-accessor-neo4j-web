@@ -25,7 +25,7 @@ The first startup takes a long time until docker pull finishes.
 
 ```bash
 #For unspecified queries
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}'  -d @- http://localhost:9005/executeQuery << 'EOF'
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}'  -d @- http://localhost:9005/executeQuery << 'EOF'
 {
   "query": "CREATE (:SemiGlobalClaimNode{sentenceId: '599ac154-f286-4d59-b665-20d0fa163884', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張1です。'})-[:SemiGlobalEdge{logicType: 'AND'}]->(:SemiGlobalClaimNode{sentenceId: 'd0b0e9e1-1ca2-458d-b42d-7e211bd6e416', propositionId: 'fbc9781d-eecf-402a-bb87-10de10d886d6', documentId: '51ab4f2d-a985-45d4-9de9-1ed49872a961', sentence: 'TESTの主張2です。'})",
   "target": ""
@@ -35,7 +35,7 @@ EOF
 #If you want to convert the result to a specific Toposoid object
 
 ```bash
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /data-accessor-neo4j-web/ {print $1}') bash -c "cd /app/data-accessor-neo4j-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json; charset=utf-8" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
   "query": "MATCH (n:SemiGlobalClaimNode)-[e:SemiGlobalEdge]-(m:SemiGlobalClaimNode) return n,e,m",
   "target": ""
 }' http://localhost:9005/getQueryFormattedResult
